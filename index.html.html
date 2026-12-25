@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Undangan Pernikahan Digital — Jawa Klasik</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sogan: #2B1B12;
+      --sogan-soft: #4A3321;
+      --emas: #C89D46;
+      --emas-muda: #E8C97E;
+      --krem: #F8F1E3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Times New Roman', Times, serif;
+      background: #1B110B;
+      color: var(--sogan);
+      overflow-x: hidden;
+    }
+    .font-jawa-judul {
+      font-family: 'Cinzel Decorative', 'Times New Roman', serif;
+      letter-spacing: 0.04em;
+    }
+    /* Sembunyikan kontrol pengelola saat dalam mode tamu */
+    body.guest-mode .edit-only {
+      display: none !important;
+    }
+    /* Bingkai mobile-first di tengah layar desktop */
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--krem);
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.6);
+      position: relative;
+      overflow-x: hidden;
+    }
+    /* Animasi Scroll-Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px) scale(0.98);
+      transition: opacity 0.8s ease-out, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .delay-1 { transition-delay: 0.12s; }
+    .delay-2 { transition-delay: 0.24s; }
+    .delay-3 { transition-delay: 0.36s; }
+    /* Animasi Gunungan melayang halus */
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .animate-float {
+      animation: gentleFloat 4.2s ease-in-out infinite;
+    }
+    /* Garis emas berkilau */
+    .shimmer-line {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--emas), var(--emas-muda), var(--emas), transparent);
+      background-size: 200% 100%;
+      animation: shimmer 3.5s linear infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    /* Slideshow Hero Ken Burns */
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transform: scale(1.06);
+      transition: opacity 1.2s ease-in-out, transform 5s ease-out;
+    }
+    .hero-slide.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+    /* Bingkai foto lingkaran berdekorasi emas */
+    .ornate-circle-wrap {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ornate-circle-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      border: 2px dashed var(--emas);
+      animation: spinSlow 28s linear infinite;
+    }
+    .ornate-circle-inner {
+      width: 130px;
+      height: 130px;
+      border-radius: 9999px;
+      padding: 4px;
+      background: linear-gradient(135deg, var(--emas-muda), var(--emas), #8C6220);
+      box-shadow: 0 8px 22px rgba(43, 27, 18, 0.25);
+    }
+    .ornate-circle-inner img {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      object-fit: cover;
+      border: 2px solid var(--krem);
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-enter {
+      animation: modalIn 0.25s ease-out;
+    }
+    .section-bg {
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+    .section-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(248, 241, 227, 0.94);
+      pointer-events: none;
+    }
+    /* Lapisan Elemen Hidup (Dekorasi Melayang dari Mode Admin) */
+    #floating-elements-layer {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 100vh;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 35;
+    }
+    @keyframes floatDown {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.85; }
+      85% { opacity: 0.85; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+    @keyframes twinkleFloat {
+      0%, 100% { transform: translateY(0) scale(0.8); opacity: 0.25; }
+      50% { transform: translateY(-18px) scale(1.25); opacity: 0.95; }
+    }
+    .live-el-petal {
+      position: absolute;
+      top: -40px;
+      animation: floatDown linear infinite;
+    }
+    .live-el-spark {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #FFF8DC 0%, #E8C97E 60%, transparent 100%);
+      animation: twinkleFloat ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal, .animate-float, .ornate-circle-ring, .hero-slide, .shimmer-line, .live-el-petal, .live-el-spark {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+    /* Aturan Khusus Cetak / Save as PDF */
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body {
+        background: var(--krem) !important;
+      }
+      .app-shell {
+        max-width: 100% !important;
+        box-shadow: none !important;
+      }
+      /* Sembunyikan elemen interaktif & pengelola saat dicetak */
+      #admin-topbar,
+      #cover-screen,
+      #btn-music-toggle,
+      #btn-footer-login,
+      #toast,
+      #rsvp-form,
+      .edit-only {
+        display: none !important;
+      }
+      /* Pastikan semua teks/elemen animasi scroll-reveal tampil penuh */
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      /* Cegah section atau kartu terpotong di tengah halaman */
+      section {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      #section-hero {
+        height: 460px !important;
+        min-height: 460px !important;
+      }
+      .hero-slide:not(.active) {
+        display: none !important;
+      }
+      .hero-slide.active {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .animate-float,
+      .ornate-circle-ring,
+      .shimmer-line {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="guest-mode">
+  <div class="app-shell">
+    <!-- BAR PENGELOLA (Hanya tampil setelah login lewat ?admin=1) -->
+    <div id="admin-topbar" class="edit-only fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-[65] flex items-center justify-between gap-1.5 bg-[#1A0F0A] px-3 py-2 text-[#E8C97E] border-b border-[#C89D46]/60 shadow-lg">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button id="btn-topbar-edit-sampul" type="button" class="rounded-lg border border-[#C89D46] bg-[#2B1B12] px-2 py-1.5 text-[11px] font-bold text-[#E8C97E] hover:bg-white/10">
+          ✎ Sampul
+        </button>
+        <button id="btn-open-elements" type="button" class="rounded-lg border border-[#E8C97E]/70 bg-[#4A3321] px-2 py-1.5 text-[11px] font-bold text-[#F8F1E3] hover:brightness-110">
+          + Elemen
+        </button>
+        <button id="btn-open-guestlist" type="button" class="rounded-lg bg-[#C89D46] px-2 py-1.5 text-[11px] font-bold text-[#2B1B12] hover:brightness-110">
+          Daftar Tamu
+        </button>
+        <button id="btn-open-account" type="button" class="rounded-lg border border-[#C89D46]/50 px-2 py-1.5 text-[11px] font-bold text-[#E8C97E] hover:bg-white/10">
+          Akun
+        </button>
+      </div>
+      <div class="flex items-center gap-1">
+        <button id="btn-reset-default" type="button" class="rounded-lg border border-red-400/40 px-2 py-1.5 text-[11px] text-red-200 hover:bg-red-500/20">Reset</button>
+        <button id="btn-logout-admin" type="button" class="rounded-lg bg-white/10 px-2 py-1.5 text-[11px] font-bold text-white hover:bg-white/20">Keluar</button>
+      </div>
+    </div>
+
+    <!-- LAYER ELEMEN HIDUP (DEKORASI MELAYANG) -->
+    <div id="floating-elements-layer"></div>
+
+    <!-- LAYAR SAMPUL PEMBUKA -->
+    <div id="cover-screen" class="fixed inset-0 z-[60] flex items-center justify-center bg-[#1B110B]">
+      <div class="section-bg relative flex h-full w-full max-w-[480px] flex-col items-center justify-between px-7 py-12 text-center text-[#F8F1E3]" id="cover-bg-wrap" style="background: radial-gradient(circle at top, #4A3321 0%, #2B1B12 58%, #160C07 100%);">
+        <div class="absolute inset-0 bg-[#1B110B]/45 pointer-events-none"></div>
+
+        <!-- Tombol Edit Sampul -->
+        <button id="btn-edit-sampul" type="button" class="edit-only relative z-10 self-end rounded-full border border-[#C89D46] bg-[#2B1B12]/90 px-3 py-1 text-xs font-bold text-[#E8C97E] shadow">
+          ✎ Edit Sampul &amp; Musik
+        </button>
+
+        <div class="relative z-10 space-y-4 my-auto">
+          <!-- Ornamen Gunungan SVG -->
+          <svg class="animate-float mx-auto h-20 w-20 text-[#C89D46]" viewBox="0 0 100 120" fill="currentColor">
+            <path d="M50 5 L62 32 L78 52 L88 85 L50 112 L12 85 L22 52 L38 32 Z" fill="none" stroke="currentColor" stroke-width="2.5"/>
+            <path d="M50 20 L60 44 L72 64 L78 82 L50 102 L22 82 L28 64 L40 44 Z" opacity="0.22"/>
+            <circle cx="50" cy="52" r="5"/>
+            <path d="M50 102 L50 62" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <p class="text-xs uppercase tracking-[0.28em] text-[#E8C97E]">The Wedding Of</p>
+          <h1 id="cover-title" class="font-jawa-judul text-3xl font-black text-[#E8C97E] leading-tight">Rama &amp; Shinta</h1>
+          <p id="cover-date-text" class="text-sm text-[#F8F1E3]/90">Sabtu, 26 Desember 2026</p>
+          <div class="shimmer-line mx-auto w-40"></div>
+        </div>
+
+        <div class="relative z-10 w-full space-y-4">
+          <div class="rounded-2xl border border-[#C89D46]/50 bg-[#2B1B12]/70 px-5 py-4 backdrop-blur-xs">
+            <p class="text-xs text-[#E8C97E]/90">Kepada Yth. Bapak/Ibu/Saudara/i:</p>
+            <p id="guest-name-display" class="mt-1 text-lg font-bold text-white">Tamu Undangan</p>
+          </div>
+          <button id="btn-open-invitation" type="button" class="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#E8C97E] bg-gradient-to-r from-[#C89D46] via-[#E8C97E] to-[#C89D46] px-6 py-3.5 text-sm font-bold text-[#2B1B12] shadow-lg transition hover:brightness-105 active:scale-[0.98]">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+            </svg>
+            Buka Undangan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HALAMAN 1: HERO SLIDESHOW OTOMATIS -->
+    <section id="section-hero" class="section-bg relative h-[92vh] max-h-[780px] min-h-[560px] w-full overflow-hidden text-white">
+      <div id="hero-slideshow" class="absolute inset-0 bg-[#2B1B12]"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-[#1B110B] via-[#1B110B]/35 to-[#1B110B]/55 pointer-events-none"></div>
+
+      <button id="btn-edit-hero" type="button" class="edit-only absolute top-4 right-4 z-20 rounded-full border border-[#C89D46] bg-[#2B1B12]/90 px-3 py-1 text-xs font-bold text-[#E8C97E] shadow">
+        ✎ Edit Hal. 1 &amp; Background
+      </button>
+
+      <div class="relative z-10 flex h-full flex-col items-center justify-end px-6 pb-12 text-center">
+        <p class="reveal text-xs uppercase tracking-[0.28em] text-[#E8C97E]">Walimatul 'Urs</p>
+        <h2 id="hero-title" class="reveal delay-1 font-jawa-judul mt-2 text-4xl font-black text-[#E8C97E] drop-shadow">Rama &amp; Shinta</h2>
+        <p id="hero-subtitle" class="reveal delay-2 mt-2 text-sm text-[#F8F1E3]/90">Menuju Hari Bahagia Kami</p>
+
+        <!-- Countdown Timer -->
+        <div id="countdown-box" class="reveal delay-3 mt-6 grid w-full grid-cols-4 gap-2">
+          <div class="rounded-xl border border-[#C89D46]/50 bg-[#2B1B12]/75 py-2.5 backdrop-blur-xs">
+            <div id="cd-days" class="text-xl font-bold text-[#E8C97E]">00</div>
+            <div class="text-[10px] uppercase tracking-wider text-[#F8F1E3]/80">Hari</div>
+          </div>
+          <div class="rounded-xl border border-[#C89D46]/50 bg-[#2B1B12]/75 py-2.5 backdrop-blur-xs">
+            <div id="cd-hours" class="text-xl font-bold text-[#E8C97E]">00</div>
+            <div class="text-[10px] uppercase tracking-wider text-[#F8F1E3]/80">Jam</div>
+          </div>
+          <div class="rounded-xl border border-[#C89D46]/50 bg-[#2B1B12]/75 py-2.5 backdrop-blur-xs">
+            <div id="cd-mins" class="text-xl font-bold text-[#E8C97E]">00</div>
+            <div class="text-[10px] uppercase tracking-wider text-[#F8F1E3]/80">Menit</div>
+          </div>
+          <div class="rounded-xl border border-[#C89D46]/50 bg-[#2B1B12]/75 py-2.5 backdrop-blur-xs">
+            <div id="cd-secs" class="text-xl font-bold text-[#E8C97E]">00</div>
+            <div class="text-[10px] uppercase tracking-wider text-[#F8F1E3]/80">Detik</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HALAMAN 2: KATA SAMBUTAN & FOTO MEMPELAI MELINGKAR -->
+    <section id="section-mempelai" class="section-bg px-6 py-14 text-center">
+      <div class="section-overlay"></div>
+      <div class="relative z-10 space-y-6">
+        <button id="btn-edit-mempelai" type="button" class="edit-only ml-auto block rounded-full border border-[#C89D46] bg-[#2B1B12] px-3 py-1 text-xs font-bold text-[#E8C97E] shadow">
+          ✎ Edit Sambutan, Foto &amp; BG
+        </button>
+
+        <div class="reveal space-y-2">
+          <p id="sambutan-salam" class="text-sm font-bold text-[#8C6220]">Assalamu'alaikum Warahmatullahi Wabarakatuh</p>
+          <h2 id="sambutan-judul" class="font-jawa-judul text-2xl font-bold text-[#2B1B12]">Salam Pembuka</h2>
+          <div class="shimmer-line mx-auto w-28"></div>
+          <p id="sambutan-isi" class="text-sm leading-relaxed text-[#4A3321]">Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan acara pernikahan putra-putri kami. Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu.</p>
+        </div>
+
+        <!-- Mempelai Pria -->
+        <div class="reveal delay-1 pt-2">
+          <div class="ornate-circle-wrap">
+            <div class="ornate-circle-ring"></div>
+            <div class="ornate-circle-inner">
+              <img id="foto-pria" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80" alt="Mempelai Pria" />
+            </div>
+          </div>
+          <h3 id="nama-pria" class="font-jawa-judul mt-4 text-xl font-bold text-[#2B1B12]">Rama Wijaya, S.T.</h3>
+          <p id="ortu-pria" class="mt-1 text-xs text-[#6B4F35]">Putra dari Bapak Surya &amp; Ibu Dewi</p>
+        </div>
+
+        <div class="reveal font-jawa-judul text-3xl text-[#C89D46]">&amp;</div>
+
+        <!-- Mempelai Wanita -->
+        <div class="reveal delay-2">
+          <div class="ornate-circle-wrap">
+            <div class="ornate-circle-ring"></div>
+            <div class="ornate-circle-inner">
+              <img id="foto-wanita" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&q=80" alt="Mempelai Wanita" />
+            </div>
+          </div>
+          <h3 id="nama-wanita" class="font-jawa-judul mt-4 text-xl font-bold text-[#2B1B12]">Shinta Dewi, S.Pd.</h3>
+          <p id="ortu-wanita" class="mt-1 text-xs text-[#6B4F35]">Putri dari Bapak Hendra &amp; Ibu Sari</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HALAMAN 3: LOKASI ACARA (2 KOLOM: AKAD & RESEPSI) -->
+    <section id="section-lokasi" class="section-bg px-6 py-14 text-center">
+      <div class="section-overlay"></div>
+      <div class="relative z-10 space-y-6">
+        <button id="btn-edit-lokasi" type="button" class="edit-only ml-auto block rounded-full border border-[#C89D46] bg-[#2B1B12] px-3 py-1 text-xs font-bold text-[#E8C97E] shadow">
+          ✎ Edit Lokasi &amp; Background
+        </button>
+
+        <div class="reveal space-y-2">
+          <div class="animate-float mx-auto flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#C89D46] bg-[#2B1B12] text-[#E8C97E] shadow-lg">
+            <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-5.686-7-11a7 7 0 1114 0c0 5.314-7 11-7 11z"></path>
+              <circle cx="12" cy="10" r="2.5"></circle>
+            </svg>
+          </div>
+          <h2 class="font-jawa-judul text-2xl font-bold text-[#2B1B12]">Wisma &amp; Waktu</h2>
+          <div class="shimmer-line mx-auto w-28"></div>
+        </div>
+
+        <!-- 2 Kartu Acara -->
+        <div class="space-y-4">
+          <!-- Acara 1 -->
+          <div class="reveal rounded-2xl border border-[#C89D46]/50 bg-white/90 p-6 shadow-md space-y-4">
+            <div>
+              <p id="lokasi-judul-1" class="text-[11px] uppercase tracking-widest text-[#8C6220] font-bold mb-1">Akad Nikah</p>
+              <h3 id="lokasi-nama" class="font-jawa-judul text-xl font-bold text-[#2B1B12]">Pendopo Agung Keraton</h3>
+              <p id="lokasi-alamat" class="text-sm text-[#4A3321] mt-1.5 leading-relaxed whitespace-pre-line">Jl. Malioboro No. 123, Yogyakarta
+Daerah Istimewa Yogyakarta</p>
+            </div>
+            <div class="h-[1px] w-full bg-[#C89D46]/30"></div>
+            <div>
+              <p class="text-[11px] uppercase tracking-widest text-[#8C6220] font-bold mb-1">Waktu Pelaksanaan</p>
+              <p id="lokasi-waktu" class="text-sm font-semibold text-[#2B1B12]">Sabtu, 26 Desember 2026 • Pukul 09.00 WIB</p>
+            </div>
+            <a id="btn-buka-maps" href="https://maps.google.com/?q=Yogyakarta" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#2B1B12] via-[#3D281B] to-[#2B1B12] border border-[#C89D46] px-5 py-3 text-sm font-bold text-[#E8C97E] shadow-lg transition hover:brightness-110 active:scale-[0.98]">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+              </svg>
+              Buka di Google Maps
+            </a>
+          </div>
+
+          <!-- Acara 2 -->
+          <div class="reveal delay-1 rounded-2xl border border-[#C89D46]/50 bg-white/90 p-6 shadow-md space-y-4">
+            <div>
+              <p id="lokasi-judul-2" class="text-[11px] uppercase tracking-widest text-[#8C6220] font-bold mb-1">Resepsi Pernikahan</p>
+              <h3 id="lokasi-nama-2" class="font-jawa-judul text-xl font-bold text-[#2B1B12]">Gedung Serbaguna Yogya</h3>
+              <p id="lokasi-alamat-2" class="text-sm text-[#4A3321] mt-1.5 leading-relaxed whitespace-pre-line">Jl. Jend. Sudirman No. 45, Yogyakarta
+Daerah Istimewa Yogyakarta</p>
+            </div>
+            <div class="h-[1px] w-full bg-[#C89D46]/30"></div>
+            <div>
+              <p class="text-[11px] uppercase tracking-widest text-[#8C6220] font-bold mb-1">Waktu Pelaksanaan</p>
+              <p id="lokasi-waktu-2" class="text-sm font-semibold text-[#2B1B12]">Sabtu, 26 Desember 2026 • Pukul 11.00 - 14.00 WIB</p>
+            </div>
+            <a id="btn-buka-maps-2" href="https://maps.google.com/?q=Yogyakarta" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#2B1B12] via-[#3D281B] to-[#2B1B12] border border-[#C89D46] px-5 py-3 text-sm font-bold text-[#E8C97E] shadow-lg transition hover:brightness-110 active:scale-[0.98]">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+              </svg>
+              Buka di Google Maps
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HALAMAN 4: GALERI FOTO -->
+    <section id="section-galeri" class="section-bg px-6 py-14 text-center">
+      <div class="section-overlay"></div>
+      <div class="relative z-10 space-y-6">
+        <button id="btn-edit-galeri" type="button" class="edit-only ml-auto block rounded-full border border-[#C89D46] bg-[#2B1B12] px-3 py-1 text-xs font-bold text-[#E8C97E] shadow">
+          ✎ Edit Galeri &amp; Background
+        </button>
+        <div class="reveal space-y-2">
+          <h2 class="font-jawa-judul text-2xl font-bold text-[#2B1B12]">Galeri Bahagia</h2>
+          <div class="shimmer-line mx-auto w-28"></div>
+          <p class="text-xs text-[#6B4F35]">Foto galeri otomatis tampil sebagai slideshow di Halaman 1.</p>
+        </div>
+        <div id="gallery-grid" class="reveal delay-1 grid grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- HALAMAN BARU: KISAH CINTA (LOVE STORY) -->
+    <section id="section-story" class="section-bg px-6 py-14 text-center">
+      <div class="section-overlay"></div>
+      <div class="relative z-10 space-y-6">
+        <button id="btn-edit-story" type="button" class="edit-only ml-auto block rounded-full border border-[#C89D46] bg-[#2B1B12] px-3 py-1 text-xs font-bold text-[#E8C97E] shadow">
+          ✎ Edit Story &amp; Background
+        </button>
+
+        <div class="reveal space-y-2">
+          <p class="text-xs uppercase tracking-[0.24em] text-[#8C6220] font-bold">Perjalanan Cinta</p>
+          <h2 id="story-main-title" class="font-jawa-judul text-2xl font-bold text-[#2B1B12]">Kisah Kami</h2>
+          <div class="shimmer-line mx-auto w-28"></div>
+        </div>
+
+        <div class="relative space-y-5 text-left pl-6 border-l-2 border-[#C89D46]/60 ml-2">
+          <!-- Story 1 -->
+          <div class="reveal relative rounded-2xl border border-[#C89D46]/50 bg-white/90 p-5 shadow-md">
+            <span class="absolute -left-[33px] top-5 h-4 w-4 rounded-full border-2 border-[#F8F1E3] bg-[#C89D46] shadow"></span>
+            <p id="story1-date" class="text-[11px] font-bold uppercase tracking-widest text-[#8C6220]">Agustus 2021</p>
+            <h3 id="story1-title" class="font-jawa-judul mt-1 text-lg font-bold text-[#2B1B12]">Pertama Kali Bertemu</h3>
+            <p id="story1-text" class="mt-2 text-xs leading-relaxed text-[#4A3321]">Tidak ada yang kebetulan di dunia ini. Kami pertama kali bertemu di sebuah acara kampus yang sederhana. Senyum pertama dan obrolan singkat sore itu menjadi awal dari cerita panjang yang tak pernah kami duga.</p>
+          </div>
+
+          <!-- Story 2 -->
+          <div class="reveal delay-1 relative rounded-2xl border border-[#C89D46]/50 bg-white/90 p-5 shadow-md">
+            <span class="absolute -left-[33px] top-5 h-4 w-4 rounded-full border-2 border-[#F8F1E3] bg-[#C89D46] shadow"></span>
+            <p id="story2-date" class="text-[11px] font-bold uppercase tracking-widest text-[#8C6220]">Maret 2023</p>
+            <h3 id="story2-title" class="font-jawa-judul mt-1 text-lg font-bold text-[#2B1B12]">Jatuh Cinta &amp; Berkomitmen</h3>
+            <p id="story2-text" class="mt-2 text-xs leading-relaxed text-[#4A3321]">Seiring berjalannya waktu, saling memahami dan bertukar cerita membuat kami merasa pulang di tempat yang sama. Di sanalah benih cinta tumbuh dan kami memutuskan untuk berjalan bersama.</p>
+          </div>
+
+          <!-- Story 3 -->
+          <div class="reveal delay-2 relative rounded-2xl border border-[#C89D46]/50 bg-white/90 p-5 shadow-md">
+            <span class="absolute -left-[33px] top-5 h-4 w-4 rounded-full border-2 border-[#F8F1E3] bg-[#C89D46] shadow"></span>
+            <p id="story3-date" class="text-[11px] font-bold uppercase tracking-widest text-[#8C6220]">Desember 2026</p>
+            <h3 id="story3-title" class="font-jawa-judul mt-1 text-lg font-bold text-[#2B1B12]">Menuju Pelaminan</h3>
+            <p id="story3-text" class="mt-2 text-xs leading-relaxed text-[#4A3321]">Atas restu kedua orang tua dan keluarga besar, kami memantapkan niat untuk menyempurnakan ikatan suci ini dalam pernikahan.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HALAMAN 5: HADIAH / AMPLOP DIGITAL -->
+    <section id="section-hadiah" class="section-bg px-6 py-14 text-center">
+      <div class="section-overlay"></div>
+      <div class="relative z-10 space-y-6">
+        <button id="btn-edit-hadiah" type="button" class="edit-only ml-auto block rounded-full border border-[#C89D46] bg-[#2B1B12] px-3 py-1 text-xs font-bold text-[#E8C97E] shadow">
+          ✎ Edit Hadiah &amp; Background
+        </button>
+        <div class="reveal space-y-2">
+          <h2 class="font-jawa-judul text-2xl font-bold text-[#2B1B12]">Tanda Kasih</h2>
+          <div class="shimmer-line mx-auto w-28"></div>
+          <p class="text-xs text-[#4A3321]">Doa restu Anda adalah karunia yang sangat berarti bagi kami. Namun jika memberi adalah ungkapan tanda kasih, Anda dapat mengirimkannya secara digital:</p>
+        </div>
+        <div class="space-y-4">
+          <div class="reveal rounded-2xl border border-[#C89D46]/50 bg-white/90 p-5 shadow-md">
+            <p id="gift1-bank" class="text-xs font-bold uppercase tracking-widest text-[#8C6220]">BCA</p>
+            <p id="gift1-norek" class="mt-1 text-xl font-bold tracking-wider text-[#2B1B12]">1234567890</p>
+            <p id="gift1-an" class="text-xs text-[#6B4F35]">a.n. Rama Wijaya</p>
+            <button data-copy="gift1" type="button" class="mt-3 rounded-full border border-[#C89D46] bg-[#2B1B12] px-5 py-1.5 text-xs font-bold text-[#E8C97E] hover:brightness-110">Salin No. Rekening</button>
+          </div>
+          <div class="reveal delay-1 rounded-2xl border border-[#C89D46]/50 bg-white/90 p-5 shadow-md">
+            <p id="gift2-bank" class="text-xs font-bold uppercase tracking-widest text-[#8C6220]">Mandiri</p>
+            <p id="gift2-norek" class="mt-1 text-xl font-bold tracking-wider text-[#2B1B12]">9876543210</p>
+            <p id="gift2-an" class="text-xs text-[#6B4F35]">a.n. Shinta Dewi</p>
+            <button data-copy="gift2" type="button" class="mt-3 rounded-full border border-[#C89D46] bg-[#2B1B12] px-5 py-1.5 text-xs font-bold text-[#E8C97E] hover:brightness-110">Salin No. Rekening</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HALAMAN 6: RSVP & UCAPAN -->
+    <section id="section-rsvp" class="section-bg px-6 py-14">
+      <div class="section-overlay"></div>
+      <div class="relative z-10 space-y-6">
+        <button id="btn-edit-rsvp-bg" type="button" class="edit-only ml-auto block rounded-full border border-[#C89D46] bg-[#2B1B12] px-3 py-1 text-xs font-bold text-[#E8C97E] shadow">
+          ✎ Upload BG RSVP
+        </button>
+        <div class="reveal text-center space-y-2">
+          <h2 class="font-jawa-judul text-2xl font-bold text-[#2B1B12]">RSVP &amp; Ucapan</h2>
+          <div class="shimmer-line mx-auto w-28"></div>
+        </div>
+        <form id="rsvp-form" class="reveal delay-1 rounded-2xl border border-[#C89D46]/50 bg-white/90 p-5 shadow-md space-y-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">Nama Anda</label>
+            <input id="rsvp-name" type="text" required placeholder="Nama lengkap" class="w-full rounded-xl border border-[#C89D46]/50 bg-[#F8F1E3]/40 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Konfirmasi Kehadiran</label>
+            <select id="rsvp-status" class="w-full rounded-xl border border-[#C89D46]/50 bg-[#F8F1E3]/40 px-3 py-2 text-sm">
+              <option value="Hadir">Hadir</option>
+              <option value="Masih Ragu">Masih Ragu</option>
+              <option value="Tidak Dapat Hadir">Tidak Dapat Hadir</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Ucapan &amp; Doa</label>
+            <textarea id="rsvp-message" rows="3" required placeholder="Tuliskan doa dan ucapan untuk mempelai..." class="w-full rounded-xl border border-[#C89D46]/50 bg-[#F8F1E3]/40 px-3 py-2 text-sm"></textarea>
+          </div>
+          <button type="submit" class="w-full rounded-xl bg-[#2B1B12] border border-[#C89D46] py-2.5 text-sm font-bold text-[#E8C97E]">Kirim Ucapan</button>
+        </form>
+        <div id="rsvp-list" class="space-y-3 max-h-[300px] overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- FOOTER (Bersih untuk tamu, tanpa tombol login) -->
+    <footer class="bg-[#2B1B12] px-6 py-8 text-center text-[#E8C97E] space-y-2 border-t border-[#C89D46]/40">
+      <p class="font-jawa-judul text-lg font-bold" id="footer-names">Rama &amp; Shinta</p>
+      <p class="text-xs text-[#F8F1E3]/85">Terima kasih atas doa restu dan kehadiran Anda.</p>
+    </footer>
+
+    <!-- FLOATING MUSIC PLAYER -->
+    <button id="btn-music-toggle" type="button" class="fixed bottom-5 right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-[#E8C97E] bg-[#2B1B12]/90 text-[#E8C97E] shadow-xl">
+      <svg id="icon-music-on" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"></path>
+      </svg>
+    </button>
+    <audio id="bg-audio" loop></audio>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-20 left-1/2 z-[90] -translate-x-1/2 rounded-full bg-[#2B1B12] border border-[#C89D46] px-4 py-2 text-xs font-bold text-[#E8C97E] shadow-xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+    <!-- LIGHTBOX GALERI -->
+    <div id="modal-lightbox" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/90 p-4">
+      <button data-close="modal-lightbox" type="button" class="absolute top-4 right-4 rounded-full bg-white/10 px-3 py-1 text-white">✕</button>
+      <img id="lightbox-img" src="" alt="Preview" class="max-h-[85vh] max-w-full rounded-xl border border-[#C89D46]" />
+    </div>
+
+    <!-- MODAL LOGIN PENGELOLA (Khusus ?admin=1) -->
+    <div id="modal-login" class="fixed inset-0 z-[85] hidden items-center justify-center bg-black/80 p-4 backdrop-blur-xs">
+      <div class="modal-enter w-full max-w-[360px] rounded-2xl bg-[#F8F1E3] border-2 border-[#C89D46] p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-jawa-judul text-lg font-bold text-[#2B1B12]">Login Pengelola</h2>
+          <button data-close="modal-login" type="button" class="rounded-full p-1 text-[#6B4F35]">✕</button>
+        </div>
+        <form id="login-form" class="space-y-3 text-sm">
+          <div>
+            <label class="block text-xs font-bold mb-1">Email</label>
+            <input id="login-email" type="email" required placeholder="admin@undangan.com" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Password</label>
+            <input id="login-password" type="password" required placeholder="••••••" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" />
+          </div>
+          <button type="submit" class="w-full rounded-xl bg-[#2B1B12] py-2.5 text-sm font-bold text-[#E8C97E]">Masuk Mode Admin</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL TAMBAH ELEMEN HIDUP -->
+    <div id="modal-elements" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/80 p-4">
+      <div class="modal-enter w-full max-w-[380px] rounded-2xl bg-[#F8F1E3] border-2 border-[#C89D46] p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-jawa-judul text-lg font-bold text-[#2B1B12]">Elemen Hidup &amp; Ornamen</h2>
+          <button data-close="modal-elements" type="button" class="rounded-full p-1 text-[#6B4F35]">✕</button>
+        </div>
+        <p class="text-xs text-[#4A3321]">Tambahkan efek dekorasi bergerak agar undangan terasa lebih hidup:</p>
+        <div class="space-y-2.5 text-sm">
+          <label class="flex items-center justify-between rounded-xl border border-[#C89D46]/50 bg-white px-3.5 py-2.5 cursor-pointer">
+            <span class="font-bold text-[#2B1B12]">Kelopak Bunga Melati</span>
+            <input id="el-toggle-petals" type="checkbox" class="h-4 w-4 accent-[#2B1B12]" />
+          </label>
+          <label class="flex items-center justify-between rounded-xl border border-[#C89D46]/50 bg-white px-3.5 py-2.5 cursor-pointer">
+            <span class="font-bold text-[#2B1B12]">Cahaya Emas (Kunang-kunang)</span>
+            <input id="el-toggle-sparks" type="checkbox" class="h-4 w-4 accent-[#2B1B12]" />
+          </label>
+          <label class="flex items-center justify-between rounded-xl border border-[#C89D46]/50 bg-white px-3.5 py-2.5 cursor-pointer">
+            <span class="font-bold text-[#2B1B12]">Gunungan Emas Melayang</span>
+            <input id="el-toggle-gunungan" type="checkbox" class="h-4 w-4 accent-[#2B1B12]" />
+          </label>
+        </div>
+        <button id="btn-save-elements" type="button" class="w-full rounded-xl bg-[#2B1B12] py-2.5 text-sm font-bold text-[#E8C97E]">Terapkan Elemen</button>
+      </div>
+    </div>
+
+    <!-- MODAL PENGATURAN AKUN -->
+    <div id="modal-account" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
+      <div class="modal-enter w-full max-w-[380px] rounded-2xl bg-[#F8F1E3] border border-[#C89D46] p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-jawa-judul text-lg font-bold text-[#2B1B12]">Ganti Email &amp; Password</h2>
+          <button data-close="modal-account" type="button" class="rounded-full p-1 text-[#6B4F35]">✕</button>
+        </div>
+        <div class="space-y-3 text-sm">
+          <div>
+            <label class="block text-xs font-bold mb-1">Email Baru</label>
+            <input id="acc-email" type="email" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Password Baru</label>
+            <input id="acc-password" type="text" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" />
+          </div>
+        </div>
+        <button id="btn-save-account" type="button" class="w-full rounded-xl bg-[#2B1B12] py-2.5 text-sm font-bold text-[#E8C97E]">Simpan Akun</button>
+      </div>
+    </div>
+
+    <!-- MODAL DAFTAR TAMU & SHARE WA -->
+    <div id="modal-guestlist" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
+      <div class="modal-enter w-full max-w-[440px] max-h-[90vh] overflow-y-auto rounded-2xl bg-[#F8F1E3] border border-[#C89D46] p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-jawa-judul text-lg font-bold text-[#2B1B12]">Daftar Tamu &amp; Share WA</h2>
+          <button data-close="modal-guestlist" type="button" class="rounded-full p-1 text-[#6B4F35]">✕</button>
+        </div>
+        <div class="flex gap-2">
+          <input id="new-guest-name" type="text" placeholder="Ketik nama tamu..." class="flex-1 rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2 text-sm" />
+          <button id="btn-add-guest" type="button" class="rounded-xl bg-[#2B1B12] px-4 py-2 text-xs font-bold text-[#E8C97E]">+ Tambah</button>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">URL Website Undangan (wajib diawali https:// agar bisa diklik di WA)</label>
+          <input id="wa-base-url" type="url" placeholder="https://undangan-kamu.netlify.app/" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Template Pesan WhatsApp</label>
+          <textarea id="wa-template" rows="3" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2 text-xs"></textarea>
+          <p class="mt-1 text-[10px] text-[#6B4F35]">Gunakan <b>{NAMA}</b> untuk nama tamu &amp; <b>{LINK}</b> untuk link undangan.</p>
+        </div>
+        <div id="guestlist-items" class="space-y-2 max-h-[260px] overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+
+    <!-- MODAL EDIT SAMPUL & MUSIK -->
+    <div id="modal-edit-sampul" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+      <div class="modal-enter w-full max-w-[420px] rounded-2xl bg-[#F8F1E3] border border-[#C89D46]/50 p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-jawa-judul text-lg font-bold text-[#2B1B12]">Edit Sampul &amp; Musik</h2>
+          <button data-close="modal-edit-sampul" type="button" class="rounded-full p-1 text-[#6B4F35]">✕</button>
+        </div>
+        <div class="space-y-3 text-sm">
+          <div>
+            <label class="block text-xs font-bold mb-1">Nama Panggilan Mempelai</label>
+            <input id="edit-cover-title" type="text" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Tanggal Teks</label>
+            <input id="edit-cover-date" type="text" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Tanggal Target Countdown</label>
+            <input id="edit-target-date" type="datetime-local" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Upload Background Sampul (Canva)</label>
+            <input id="edit-cover-bg-file" type="file" accept="image/*" class="block w-full text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Upload Musik Latar (MP3)</label>
+            <input id="edit-music-file" type="file" accept="audio/*" class="block w-full text-xs" />
+          </div>
+        </div>
+        <button id="btn-save-sampul" type="button" class="w-full rounded-xl bg-[#2B1B12] py-2.5 text-sm font-bold text-[#E8C97E]">Simpan Sampul</button>
+      </div>
+    </div>
+
+    <!-- MODAL EDIT HALAMAN 1 -->
+    <div id="modal-edit-hero" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+      <div class="modal-enter w-full max-w-[420px] rounded-2xl bg-[#F8F1E3] border border-[#C89D46]/50 p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-jawa-judul text-lg font-bold text-[#2B1B12]">Edit Halaman 1</h2>
+          <button data-close="modal-edit-hero" type="button" class="rounded-full p-1 text-[#6B4F35]">✕</button>
+        </div>
+        <div class="space-y-3 text-sm">
+          <div>
+            <label class="block text-xs font-bold mb-1">Judul Panggilan</label>
+            <input id="edit-hero-title" type="text" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Subjudul</label>
+            <input id="edit-hero-subtitle" type="text" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Upload Background Hal. 1 (Opsional)</label>
+            <input id="edit-hero-bg-file" type="file" accept="image/*" class="block w-full text-xs" />
+          </div>
+        </div>
+        <button id="btn-save-hero" type="button" class="w-full rounded-xl bg-[#2B1B12] py-2.5 text-sm font-bold text-[#E8C97E]">Simpan Halaman 1</button>
+      </div>
+    </div>
+
+    <!-- MODAL EDIT MEMPELAI & SAMBUTAN -->
+    <div id="modal-edit-mempelai" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+      <div class="modal-enter w-full max-w-[420px] max-h-[90vh] overflow-y-auto rounded-2xl bg-[#F8F1E3] border border-[#C89D46]/50 p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-jawa-judul text-lg font-bold text-[#2B1B12]">Edit Sambutan &amp; Mempelai</h2>
+          <button data-close="modal-edit-mempelai" type="button" class="rounded-full p-1 text-[#6B4F35]">✕</button>
+        </div>
+        <div class="space-y-3 text-sm">
+          <div><label class="block text-xs font-bold mb-1">Salam Pembuka</label><input id="edit-sambutan-salam" type="text" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" /></div>
+          <div><label class="block text-xs font-bold mb-1">Judul Sambutan</label><input id="edit-sambutan-judul" type="text" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" /></div>
+          <div><label class="block text-xs font-bold mb-1">Isi Kata Sambutan</label><textarea id="edit-sambutan-isi" rows="3" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2"></textarea></div>
+          <hr class="border-[#C89D46]/30" />
+          <div><label class="block text-xs font-bold mb-1">Nama Lengkap Mempelai Pria</label><input id="edit-nama-pria" type="text" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" /></div>
+          <div><label class="block text-xs font-bold mb-1">Nama Orang Tua Pria</label><input id="edit-ortu-pria" type="text" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" /></div>
+          <div><label class="block text-xs font-bold mb-1">Foto Mempelai Pria</label><input id="edit-foto-pria-file" type="file" accept="image/*" class="block w-full text-xs" /></div>
+          <hr class="border-[#C89D46]/30" />
+          <div><label class="block text-xs font-bold mb-1">Nama Lengkap Mempelai Wanita</label><input id="edit-nama-wanita" type="text" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" /></div>
+          <div><label class="block text-xs font-bold mb-1">Nama Orang Tua Wanita</label><input id="edit-ortu-wanita" type="text" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" /></div>
+          <div><label class="block text-xs font-bold mb-1">Foto Mempelai Wanita</label><input id="edit-foto-wanita-file" type="file" accept="image/*" class="block w-full text-xs" /></div>
+          <hr class="border-[#C89D46]/30" />
+          <div><label class="block text-xs font-bold mb-1">Upload Background Hal. 2 (Canva)</label><input id="edit-mempelai-bg-file" type="file" accept="image/*" class="block w-full text-xs" /></div>
+        </div>
+        <button id="btn-save-mempelai" type="button" class="w-full rounded-xl bg-[#2B1B12] py-2.5 text-sm font-bold text-[#E8C97E]">Simpan Halaman 2</button>
+      </div>
+    </div>
+
+    <!-- MODAL EDIT STORY / KISAH CINTA -->
+    <div id="modal-edit-story" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+      <div class="modal-enter w-full max-w-[420px] max-h-[90vh] overflow-y-auto rounded-2xl bg-[#F8F1E3] border border-[#C89D46]/50 p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-jawa-judul text-lg font-bold text-[#2B1B12]">Edit Kisah Cinta</h2>
+          <button data-close="modal-edit-story" type="button" class="rounded-full p-1 text-[#6B4F35]">✕</button>
+        </div>
+        <div class="space-y-3 text-sm">
+          <div>
+            <label class="block text-xs font-bold mb-1">Judul Utama Halaman</label>
+            <input id="edit-story-main-title" type="text" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" />
+          </div>
+
+          <p class="text-xs font-bold uppercase tracking-wider text-[#8C6220] border-b border-[#C89D46]/30 pb-1 pt-2">Cerita 1</p>
+          <input id="edit-story1-date" type="text" placeholder="Bulan & Tahun" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" />
+          <input id="edit-story1-title" type="text" placeholder="Judul Cerita 1" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" />
+          <textarea id="edit-story1-text" rows="3" placeholder="Isi cerita pertama kali bertemu..." class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2"></textarea>
+
+          <p class="text-xs font-bold uppercase tracking-wider text-[#8C6220] border-b border-[#C89D46]/30 pb-1 pt-2">Cerita 2</p>
+          <input id="edit-story2-date" type="text" placeholder="Bulan & Tahun" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" />
+          <input id="edit-story2-title" type="text" placeholder="Judul Cerita 2" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" />
+          <textarea id="edit-story2-text" rows="3" placeholder="Isi cerita jatuh cinta..." class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2"></textarea>
+
+          <p class="text-xs font-bold uppercase tracking-wider text-[#8C6220] border-b border-[#C89D46]/30 pb-1 pt-2">Cerita 3</p>
+          <input id="edit-story3-date" type="text" placeholder="Bulan & Tahun" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" />
+          <input id="edit-story3-title" type="text" placeholder="Judul Cerita 3" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" />
+          <textarea id="edit-story3-text" rows="3" placeholder="Isi cerita menuju pelaminan..." class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2"></textarea>
+
+          <div class="pt-2 border-t border-[#C89D46]/30">
+            <label class="block text-xs font-bold mb-1">Upload Background Story (Canva)</label>
+            <input id="edit-story-bg-file" type="file" accept="image/*" class="block w-full text-xs" />
+          </div>
+        </div>
+        <button id="btn-save-story" type="button" class="w-full rounded-xl bg-[#2B1B12] py-2.5 text-sm font-bold text-[#E8C97E]">Simpan Kisah Cinta</button>
+      </div>
+    </div>
+
+    <!-- MODAL EDIT LOKASI (2 ACARA) -->
+    <div id="modal-edit-lokasi" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+      <div class="modal-enter w-full max-w-[420px] max-h-[90vh] overflow-y-auto rounded-2xl bg-[#F8F1E3] border border-[#C89D46]/50 p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-jawa-judul text-lg font-bold text-[#2B1B12]">Edit Lokasi &amp; Background</h2>
+          <button data-close="modal-edit-lokasi" type="button" class="rounded-full p-1 text-[#6B4F35]">✕</button>
+        </div>
+        <div class="space-y-3 text-sm">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#8C6220] border-b border-[#C89D46]/30 pb-1">Acara 1</p>
+          <div><label class="block text-xs font-bold mb-1">Judul Acara 1</label><input id="edit-lokasi-judul-1" type="text" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" /></div>
+          <div><label class="block text-xs font-bold mb-1">Nama Gedung / Tempat</label><input id="edit-lokasi-nama" type="text" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" /></div>
+          <div><label class="block text-xs font-bold mb-1">Alamat Lengkap</label><textarea id="edit-lokasi-alamat" rows="2" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2"></textarea></div>
+          <div><label class="block text-xs font-bold mb-1">Tanggal / Jam</label><input id="edit-lokasi-waktu" type="text" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" /></div>
+          <div><label class="block text-xs font-bold mb-1">Link Google Maps</label><input id="edit-lokasi-link" type="url" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" /></div>
+
+          <p class="text-xs font-bold uppercase tracking-wider text-[#8C6220] border-b border-[#C89D46]/30 pb-1 pt-2">Acara 2</p>
+          <div><label class="block text-xs font-bold mb-1">Judul Acara 2</label><input id="edit-lokasi-judul-2" type="text" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" /></div>
+          <div><label class="block text-xs font-bold mb-1">Nama Gedung / Tempat</label><input id="edit-lokasi-nama-2" type="text" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" /></div>
+          <div><label class="block text-xs font-bold mb-1">Alamat Lengkap</label><textarea id="edit-lokasi-alamat-2" rows="2" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2"></textarea></div>
+          <div><label class="block text-xs font-bold mb-1">Tanggal / Jam</label><input id="edit-lokasi-waktu-2" type="text" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" /></div>
+          <div><label class="block text-xs font-bold mb-1">Link Google Maps</label><input id="edit-lokasi-link-2" type="url" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" /></div>
+
+          <div class="pt-2 border-t border-[#C89D46]/30">
+            <label class="block text-xs font-bold mb-1">Upload Background Halaman Lokasi</label>
+            <input id="edit-lokasi-bg-file" type="file" accept="image/*" class="block w-full text-xs" />
+          </div>
+        </div>
+        <button id="btn-save-lokasi" type="button" class="w-full rounded-xl bg-[#2B1B12] py-2.5 text-sm font-bold text-[#E8C97E]">Simpan Lokasi</button>
+      </div>
+    </div>
+
+    <!-- MODAL EDIT GALERI -->
+    <div id="modal-edit-galeri" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+      <div class="modal-enter w-full max-w-[420px] max-h-[90vh] overflow-y-auto rounded-2xl bg-[#F8F1E3] border border-[#C89D46]/50 p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-jawa-judul text-lg font-bold text-[#2B1B12]">Edit Galeri &amp; Background</h2>
+          <button data-close="modal-edit-galeri" type="button" class="rounded-full p-1 text-[#6B4F35]">✕</button>
+        </div>
+        <div class="space-y-3 text-sm">
+          <div>
+            <label class="block text-xs font-bold mb-1">Tambah Foto Baru (Upload)</label>
+            <input id="edit-galeri-add-file" type="file" accept="image/*" class="block w-full text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Upload Background Galeri (Canva)</label>
+            <input id="edit-galeri-bg-file" type="file" accept="image/*" class="block w-full text-xs" />
+          </div>
+          <div id="edit-galeri-list" class="grid grid-cols-3 gap-2 pt-2"></div>
+        </div>
+        <button id="btn-save-galeri" type="button" class="w-full rounded-xl bg-[#2B1B12] py-2.5 text-sm font-bold text-[#E8C97E]">Simpan Galeri</button>
+      </div>
+    </div>
+
+    <!-- MODAL EDIT HADIAH -->
+    <div id="modal-edit-hadiah" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+      <div class="modal-enter w-full max-w-[420px] max-h-[90vh] overflow-y-auto rounded-2xl bg-[#F8F1E3] border border-[#C89D46]/50 p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-jawa-judul text-lg font-bold text-[#2B1B12]">Edit Hadiah &amp; Rekening</h2>
+          <button data-close="modal-edit-hadiah" type="button" class="rounded-full p-1 text-[#6B4F35]">✕</button>
+        </div>
+        <div class="space-y-3 text-sm">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#8C6220]">Rekening 1</p>
+          <select id="edit-gift1-bank" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2"></select>
+          <input id="edit-gift1-norek" type="text" placeholder="No. Rekening / E-Wallet" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" />
+          <input id="edit-gift1-an" type="text" placeholder="Atas Nama" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" />
+          <p class="text-xs font-bold uppercase tracking-wider text-[#8C6220] pt-2">Rekening 2</p>
+          <select id="edit-gift2-bank" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2"></select>
+          <input id="edit-gift2-norek" type="text" placeholder="No. Rekening / E-Wallet" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" />
+          <input id="edit-gift2-an" type="text" placeholder="Atas Nama" class="w-full rounded-xl border border-[#C89D46]/50 bg-white px-3 py-2" />
+          <div class="pt-2 border-t border-[#C89D46]/30">
+            <label class="block text-xs font-bold mb-1">Upload Background Hadiah</label>
+            <input id="edit-hadiah-bg-file" type="file" accept="image/*" class="block w-full text-xs" />
+          </div>
+        </div>
+        <button id="btn-save-hadiah" type="button" class="w-full rounded-xl bg-[#2B1B12] py-2.5 text-sm font-bold text-[#E8C97E]">Simpan Rekening</button>
+      </div>
+    </div>
+
+    <!-- MODAL EDIT BG RSVP -->
+    <div id="modal-edit-rsvp-bg" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+      <div class="modal-enter w-full max-w-[380px] rounded-2xl bg-[#F8F1E3] border border-[#C89D46]/50 p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-jawa-judul text-lg font-bold text-[#2B1B12]">Upload BG RSVP</h2>
+          <button data-close="modal-edit-rsvp-bg" type="button" class="rounded-full p-1 text-[#6B4F35]">✕</button>
+        </div>
+        <input id="edit-rsvp-bg-file" type="file" accept="image/*" class="block w-full text-xs" />
+        <button id="btn-save-rsvp-bg" type="button" class="w-full rounded-xl bg-[#2B1B12] py-2.5 text-sm font-bold text-[#E8C97E]">Simpan Background</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'jawa_klasik_undangan_v2';
+      const RSVP_KEY = 'jawa_klasik_rsvp_v2';
+      const ADMIN_KEY = 'jawa_klasik_admin_auth_v2';
+
+      const BANK_OPTIONS = [
+        'BCA', 'Mandiri', 'BRI', 'BNI', 'BSI', 'Bank Jago', 'SeaBank', 'CIMB Niaga',
+        'DANA', 'OVO', 'GoPay', 'ShopeePay', 'LinkAja'
+      ];
+
+      const DEFAULT_DATA = {
+        coverTitle: 'Rama & Shinta',
+        coverDateText: 'Sabtu, 26 Desember 2026',
+        targetDate: '2026-12-26T09:00',
+        coverBg: '',
+        heroTitle: 'Rama & Shinta',
+        heroSubtitle: 'Menuju Hari Bahagia Kami',
+        heroBg: '',
+        sambutanSalam: "Assalamu'alaikum Warahmatullahi Wabarakatuh",
+        sambutanJudul: 'Salam Pembuka',
+        sambutanIsi: 'Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan acara pernikahan putra-putri kami. Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu.',
+        namaPria: 'Rama Wijaya, S.T.',
+        ortuPria: 'Putra dari Bapak Surya & Ibu Dewi',
+        fotoPria: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80',
+        namaWanita: 'Shinta Dewi, S.Pd.',
+        ortuWanita: 'Putri dari Bapak Hendra & Ibu Sari',
+        fotoWanita: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&q=80',
+        mempelaiBg: '',
+        storyBg: '',
+        storyMainTitle: 'Kisah Kami',
+        story1Date: 'Agustus 2021',
+        story1Title: 'Pertama Kali Bertemu',
+        story1Text: 'Tidak ada yang kebetulan di dunia ini. Kami pertama kali bertemu di sebuah acara kampus yang sederhana. Senyum pertama dan obrolan singkat sore itu menjadi awal dari cerita panjang yang tak pernah kami duga.',
+        story2Date: 'Maret 2023',
+        story2Title: 'Jatuh Cinta & Berkomitmen',
+        story2Text: 'Seiring berjalannya waktu, saling memahami dan bertukar cerita membuat kami merasa pulang di tempat yang sama. Di sanalah benih cinta tumbuh dan kami memutuskan untuk berjalan bersama.',
+        story3Date: 'Desember 2026',
+        story3Title: 'Menuju Pelaminan',
+        story3Text: 'Atas restu kedua orang tua dan keluarga besar, kami memantapkan niat untuk menyempurnakan ikatan suci ini dalam pernikahan.',
+        lokasiBg: '',
+        lokasiJudul1: 'Akad Nikah',
+        lokasiNama: 'Pendopo Agung Keraton',
+        lokasiAlamat: 'Jl. Malioboro No. 123, Yogyakarta\nDaerah Istimewa Yogyakarta',
+        lokasiWaktu: 'Sabtu, 26 Desember 2026 • Pukul 09.00 WIB',
+        lokasiLink: 'https://maps.google.com/?q=Yogyakarta',
+        lokasiJudul2: 'Resepsi Pernikahan',
+        lokasiNama2: 'Gedung Serbaguna Yogya',
+        lokasiAlamat2: 'Jl. Jend. Sudirman No. 45, Yogyakarta\nDaerah Istimewa Yogyakarta',
+        lokasiWaktu2: 'Sabtu, 26 Desember 2026 • Pukul 11.00 - 14.00 WIB',
+        lokasiLink2: 'https://maps.google.com/?q=Yogyakarta',
+        galeriBg: '',
+        gallery: [
+          'https://images.unsplash.com/photo-1519741497674-611481863552?w=800&q=80',
+          'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=800&q=80',
+          'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=800&q=80'
+        ],
+        hadiahBg: '',
+        gift1: { bank: 'BCA', norek: '1234567890', an: 'a.n. Rama Wijaya' },
+        gift2: { bank: 'Mandiri', norek: '9876543210', an: 'a.n. Shinta Dewi' },
+        rsvpBg: '',
+        musicUrl: '',
+        musicSpeed: 0.9,
+        elements: {
+          petals: true,
+          sparks: true,
+          gunungan: false
+        },
+        guestList: ['Bapak Ahmad & Keluarga', 'Ibu Siti Aminah'],
+        waBaseUrl: '',
+        waTemplate: 'Kepada Yth. {NAMA},\n\nTanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di acara pernikahan kami. Info lengkap undangan dapat dibuka melalui tautan berikut:\n{LINK}\n\nTerima kasih.'
+      };
+
+      let appData = loadData();
+      let rsvpList = loadRsvp();
+      let heroIndex = 0;
+      let heroTimer = null;
+      let countdownInterval = null;
+      let toastTimer = null;
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+          return { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...JSON.parse(raw) };
+        } catch {
+          return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+      }
+      function saveData() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch {}
+      }
+      function loadRsvp() {
+        try {
+          const raw = localStorage.getItem(RSVP_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch { return []; }
+      }
+      function saveRsvp() {
+        try { localStorage.setItem(RSVP_KEY, JSON.stringify(rsvpList)); } catch {}
+      }
+      function loadAdminAuth() {
+        try {
+          const raw = localStorage.getItem(ADMIN_KEY);
+          return raw ? JSON.parse(raw) : { email: 'admin@undangan.com', password: '123456' };
+        } catch {
+          return { email: 'admin@undangan.com', password: '123456' };
+        }
+      }
+      function saveAdminAuth(creds) {
+        try { localStorage.setItem(ADMIN_KEY, JSON.stringify(creds)); } catch {}
+      }
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.remove('opacity-0');
+        t.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          t.classList.remove('opacity-100');
+          t.classList.add('opacity-0');
+        }, 2300);
+      }
+      function fileToDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+      function openModal(id) {
+        const el = document.getElementById(id);
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+      });
+
+      // Isi opsi Bank & E-Wallet
+      ['edit-gift1-bank', 'edit-gift2-bank'].forEach(id => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = BANK_OPTIONS.map(b => `<option value="${b}">${b}</option>`).join('');
+      });
+
+      // Cek URL parameter ?to= dan ?admin=1
+      const urlParams = new URLSearchParams(window.location.search);
+      const guestParam = urlParams.get('to');
+      const guestName = guestParam ? guestParam.trim() : 'Tamu Undangan';
+      document.getElementById('guest-name-display').textContent = guestName;
+      if (guestParam) document.getElementById('rsvp-name').value = guestName;
+
+      let isAdminLoggedIn = sessionStorage.getItem('is_admin_logged_in') === '1';
+      function syncModeUI() {
+        document.body.classList.toggle('guest-mode', !isAdminLoggedIn);
+      }
+      syncModeUI();
+      if (urlParams.get('admin') === '1' && !isAdminLoggedIn) {
+        openModal('modal-login');
+      }
+
+      // Login & Logout
+      // Login & Logout (Khusus via URL ?admin=1, tidak ada tombol login di tampilan tamu)
+      document.getElementById('login-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const creds = loadAdminAuth();
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value;
+        if (email === creds.email && password === creds.password) {
+          isAdminLoggedIn = true;
+          sessionStorage.setItem('is_admin_logged_in', '1');
+          syncModeUI();
+          closeModal('modal-login');
+          showToast('Berhasil masuk Mode Pengelola!');
+        } else {
+          showToast('Email atau password salah.');
+        }
+      });
+
+      // Buka Undangan & Musik (Auto-on sejak halaman utama + loop santai tidak auto-stop)
+      const audioEl = document.getElementById('bg-audio');
+      audioEl.loop = true;
+      function playBgMusic() {
+        if (!appData.musicUrl) return;
+        if (audioEl.src !== appData.musicUrl) audioEl.src = appData.musicUrl;
+        audioEl.playbackRate = appData.musicSpeed || 0.9;
+        audioEl.play().catch(() => {});
+      }
+      // Coba auto-on langsung saat halaman utama dibuka
+      window.addEventListener('load', () => {
+        playBgMusic();
+      });
+      // Fallback: langsung nyalakan pada interaksi pertama jika browser memblokir autoplay
+      document.addEventListener('pointerdown', function autoUnlockAudio() {
+        if (appData.musicUrl && audioEl.paused) {
+          playBgMusic();
+        }
+        document.removeEventListener('pointerdown', autoUnlockAudio);
+      }, { once: true });
+      // Pastikan tidak berhenti ketika selesai atau di-scroll sampai akhir
+      audioEl.addEventListener('ended', () => {
+        audioEl.currentTime = 0;
+        playBgMusic();
+      });
+
+      document.getElementById('btn-open-invitation').addEventListener('click', () => {
+        document.getElementById('cover-screen').classList.add('hidden');
+        playBgMusic();
+      });
+      document.getElementById('btn-music-toggle').addEventListener('click', () => {
+        if (!appData.musicUrl) {
+          showToast('Belum ada musik yang di-upload.');
+          return;
+        }
+        if (audioEl.paused) {
+          playBgMusic();
+          showToast('Musik diputar.');
+        } else {
+          audioEl.pause();
+          showToast('Musik dijeda.');
+        }
+      });
+
+      // Render Elemen Hidup (Kelopak Melati, Cahaya Emas, Gunungan)
+      function renderLiveElements() {
+        const layer = document.getElementById('floating-elements-layer');
+        if (!layer) return;
+        const els = appData.elements || { petals: true, sparks: true, gunungan: false };
+        let html = '';
+        if (els.petals) {
+          for (let i = 0; i < 10; i++) {
+            const left = (i * 11 + 4) % 96;
+            const dur = 11 + (i % 5) * 2.5;
+            const delay = (i * 1.4) % 9;
+            html += `<svg class="live-el-petal" style="left:${left}%;width:16px;height:16px;animation-duration:${dur}s;animation-delay:-${delay}s;" viewBox="0 0 24 24" fill="#F8F1E3" stroke="#C89D46" stroke-width="1"><path d="M12 2C8 6 6 11 12 16c6-5 4-10 0-14z"/></svg>`;
+          }
+        }
+        if (els.sparks) {
+          for (let i = 0; i < 12; i++) {
+            const left = (i * 17 + 7) % 95;
+            const top = (i * 13 + 9) % 88;
+            const size = 6 + (i % 3) * 4;
+            const dur = 3.5 + (i % 4) * 1.1;
+            const delay = (i * 0.7) % 4;
+            html += `<span class="live-el-spark" style="left:${left}%;top:${top}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:-${delay}s;"></span>`;
+          }
+        }
+        if (els.gunungan) {
+          html += `<svg class="animate-float" style="position:absolute;bottom:90px;left:12px;width:44px;height:52px;opacity:0.35;color:#C89D46;" viewBox="0 0 100 120" fill="currentColor"><path d="M50 5 L62 32 L78 52 L88 85 L50 112 L12 85 L22 52 L38 32 Z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="50" cy="52" r="5"/></svg>`;
+        }
+        layer.innerHTML = html;
+      }
+      document.getElementById('btn-open-elements').addEventListener('click', () => {
+        const els = appData.elements || { petals: true, sparks: true, gunungan: false };
+        document.getElementById('el-toggle-petals').checked = !!els.petals;
+        document.getElementById('el-toggle-sparks').checked = !!els.sparks;
+        document.getElementById('el-toggle-gunungan').checked = !!els.gunungan;
+        openModal('modal-elements');
+      });
+      document.getElementById('btn-save-elements').addEventListener('click', () => {
+        appData.elements = {
+          petals: document.getElementById('el-toggle-petals').checked,
+          sparks: document.getElementById('el-toggle-sparks').checked,
+          gunungan: document.getElementById('el-toggle-gunungan').checked
+        };
+        saveData();
+        renderLiveElements();
+        closeModal('modal-elements');
+        showToast('Elemen hidup berhasil diterapkan!');
+      });
+      document.getElementById('btn-logout-admin').addEventListener('click', () => {
+        isAdminLoggedIn = false;
+        sessionStorage.removeItem('is_admin_logged_in');
+        syncModeUI();
+        showToast('Keluar ke Mode Tamu.');
+      });
+      document.getElementById('btn-open-account').addEventListener('click', () => {
+        const creds = loadAdminAuth();
+        document.getElementById('acc-email').value = creds.email;
+        document.getElementById('acc-password').value = creds.password;
+        openModal('modal-account');
+      });
+      document.getElementById('btn-save-account').addEventListener('click', () => {
+        const email = document.getElementById('acc-email').value.trim();
+        const password = document.getElementById('acc-password').value;
+        if (email && password) {
+          saveAdminAuth({ email, password });
+          closeModal('modal-account');
+          showToast('Akun login berhasil diperbarui!');
+        }
+      });
+      document.getElementById('btn-reset-default').addEventListener('click', () => {
+        appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        saveData();
+        renderAll();
+        showToast('Data dikembalikan ke default.');
+      });
+
+      // Scroll-reveal Observer
+      const revealObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+      function applyBg(sectionId, url) {
+        const el = document.getElementById(sectionId);
+        if (!el) return;
+        el.style.backgroundImage = url ? `url('${url}')` : '';
+      }
+
+      function startSlideshow() {
+        clearInterval(heroTimer);
+        const wrap = document.getElementById('hero-slideshow');
+        const imgs = appData.gallery.length ? appData.gallery : [DEFAULT_DATA.gallery[0]];
+        wrap.innerHTML = imgs.map((src, i) => `<img src="${src}" class="hero-slide ${i === 0 ? 'active' : ''}" alt="Slide" />`).join('');
+        heroIndex = 0;
+        if (imgs.length > 1) {
+          heroTimer = setInterval(() => {
+            const slides = wrap.querySelectorAll('.hero-slide');
+            if (!slides.length) return;
+            slides[heroIndex].classList.remove('active');
+            heroIndex = (heroIndex + 1) % slides.length;
+            slides[heroIndex].classList.add('active');
+          }, 3500);
+        }
+      }
+
+      function startCountdown() {
+        clearInterval(countdownInterval);
+        const update = () => {
+          const target = new Date(appData.targetDate).getTime();
+          const diff = Math.max(0, target - Date.now());
+          document.getElementById('cd-days').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+          document.getElementById('cd-hours').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+          document.getElementById('cd-mins').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+          document.getElementById('cd-secs').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+        };
+        update();
+        countdownInterval = setInterval(update, 1000);
+      }
+
+      function renderGallery() {
+        const grid = document.getElementById('gallery-grid');
+        grid.innerHTML = appData.gallery.map(src => `
+          <div class="overflow-hidden rounded-xl border border-[#C89D46]/50 bg-white shadow">
+            <img src="${src}" class="h-40 w-full cursor-pointer object-cover transition hover:scale-105" onclick="window.__openLightbox('${src.replace(/'/g, "\\'")}')" alt="Galeri" />
+          </div>
+        `).join('');
+      }
+      window.__openLightbox = src => {
+        document.getElementById('lightbox-img').src = src;
+        openModal('modal-lightbox');
+      };
+
+      function renderRsvp() {
+        const list = document.getElementById('rsvp-list');
+        if (!rsvpList.length) {
+          list.innerHTML = '<p class="text-center text-xs text-[#6B4F35]">Belum ada ucapan. Jadilah yang pertama!</p>';
+          return;
+        }
+        list.innerHTML = rsvpList.map(item => `
+          <div class="rounded-xl border border-[#C89D46]/40 bg-white/90 p-3.5 text-left shadow-xs">
+            <div class="flex items-center justify-between">
+              <p class="text-sm font-bold text-[#2B1B12]">${escapeHtml(item.name)}</p>
+              <span class="rounded-full bg-[#C89D46]/20 px-2 py-0.5 text-[10px] font-bold text-[#8C6220]">${escapeHtml(item.status)}</span>
+            </div>
+            <p class="mt-1 text-xs text-[#4A3321]">${escapeHtml(item.message)}</p>
+          </div>
+        `).join('');
+      }
+
+      function renderGuestList() {
+        const wrap = document.getElementById('guestlist-items');
+        document.getElementById('wa-template').value = appData.waTemplate;
+        const baseInput = document.getElementById('wa-base-url');
+        if (baseInput) baseInput.value = appData.waBaseUrl || '';
+        if (!appData.guestList.length) {
+          wrap.innerHTML = '<p class="text-center text-xs text-[#6B4F35]">Belum ada tamu tersimpan.</p>';
+          return;
+        }
+        const detectedBase = window.location.href.split('?')[0];
+        const baseUrl = (appData.waBaseUrl && appData.waBaseUrl.trim()) ? appData.waBaseUrl.trim() : detectedBase;
+        const coupleSlug = (appData.coverTitle || 'undangan')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+        wrap.innerHTML = appData.guestList.map((name, i) => {
+          const inviteUrl = `${baseUrl}?undangan=${encodeURIComponent(coupleSlug)}&to=${encodeURIComponent(name)}`;
+          const msg = appData.waTemplate.replace(/{NAMA}/g, name).replace(/{LINK}/g, inviteUrl);
+          const waHref = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+          return `
+            <div class="flex items-center justify-between gap-2 rounded-xl border border-[#C89D46]/40 bg-white px-3 py-2">
+              <span class="text-xs font-bold text-[#2B1B12] truncate">${escapeHtml(name)}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white">WA</a>
+                <button type="button" data-del-guest="${i}" class="rounded-lg bg-red-100 px-2 py-1 text-[11px] font-bold text-red-700">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        wrap.querySelectorAll('[data-del-guest]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            appData.guestList.splice(Number(btn.getAttribute('data-del-guest')), 1);
+            saveData();
+            renderGuestList();
+          });
+        });
+      }
+
+      function renderAll() {
+        document.getElementById('cover-title').textContent = appData.coverTitle;
+        document.getElementById('cover-date-text').textContent = appData.coverDateText;
+        document.getElementById('hero-title').textContent = appData.heroTitle;
+        document.getElementById('hero-subtitle').textContent = appData.heroSubtitle;
+        document.getElementById('footer-names').textContent = appData.heroTitle;
+
+        document.getElementById('sambutan-salam').textContent = appData.sambutanSalam;
+        document.getElementById('sambutan-judul').textContent = appData.sambutanJudul;
+        document.getElementById('sambutan-isi').textContent = appData.sambutanIsi;
+        document.getElementById('nama-pria').textContent = appData.namaPria;
+        document.getElementById('ortu-pria').textContent = appData.ortuPria;
+        document.getElementById('foto-pria').src = appData.fotoPria;
+        document.getElementById('nama-wanita').textContent = appData.namaWanita;
+        document.getElementById('ortu-wanita').textContent = appData.ortuWanita;
+        document.getElementById('foto-wanita').src = appData.fotoWanita;
+
+        document.getElementById('story-main-title').textContent = appData.storyMainTitle;
+        document.getElementById('story1-date').textContent = appData.story1Date;
+        document.getElementById('story1-title').textContent = appData.story1Title;
+        document.getElementById('story1-text').textContent = appData.story1Text;
+        document.getElementById('story2-date').textContent = appData.story2Date;
+        document.getElementById('story2-title').textContent = appData.story2Title;
+        document.getElementById('story2-text').textContent = appData.story2Text;
+        document.getElementById('story3-date').textContent = appData.story3Date;
+        document.getElementById('story3-title').textContent = appData.story3Title;
+        document.getElementById('story3-text').textContent = appData.story3Text;
+
+        document.getElementById('lokasi-judul-1').textContent = appData.lokasiJudul1;
+        document.getElementById('lokasi-nama').textContent = appData.lokasiNama;
+        document.getElementById('lokasi-alamat').textContent = appData.lokasiAlamat;
+        document.getElementById('lokasi-waktu').textContent = appData.lokasiWaktu;
+        document.getElementById('btn-buka-maps').href = appData.lokasiLink || 'https://maps.google.com';
+
+        document.getElementById('lokasi-judul-2').textContent = appData.lokasiJudul2;
+        document.getElementById('lokasi-nama-2').textContent = appData.lokasiNama2;
+        document.getElementById('lokasi-alamat-2').textContent = appData.lokasiAlamat2;
+        document.getElementById('lokasi-waktu-2').textContent = appData.lokasiWaktu2;
+        document.getElementById('btn-buka-maps-2').href = appData.lokasiLink2 || 'https://maps.google.com';
+
+        document.getElementById('gift1-bank').textContent = appData.gift1.bank;
+        document.getElementById('gift1-norek').textContent = appData.gift1.norek;
+        document.getElementById('gift1-an').textContent = appData.gift1.an;
+        document.getElementById('gift2-bank').textContent = appData.gift2.bank;
+        document.getElementById('gift2-norek').textContent = appData.gift2.norek;
+        document.getElementById('gift2-an').textContent = appData.gift2.an;
+
+        applyBg('cover-bg-wrap', appData.coverBg);
+        applyBg('section-mempelai', appData.mempelaiBg);
+        applyBg('section-story', appData.storyBg);
+        applyBg('section-lokasi', appData.lokasiBg);
+        applyBg('section-galeri', appData.galeriBg);
+        applyBg('section-hadiah', appData.hadiahBg);
+        applyBg('section-rsvp', appData.rsvpBg);
+
+        startSlideshow();
+        startCountdown();
+        renderGallery();
+        renderRsvp();
+        renderLiveElements();
+      }
+
+      // Copy Rekening
+      document.querySelectorAll('[data-copy]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-copy');
+          const norek = appData[key].norek;
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(norek).then(() => showToast('No. Rekening disalin: ' + norek));
+          } else {
+            showToast('No. Rekening: ' + norek);
+          }
+        });
+      });
+
+      // RSVP Submit
+      document.getElementById('rsvp-form').addEventListener('submit', e => {
+        e.preventDefault();
+        rsvpList.unshift({
+          name: document.getElementById('rsvp-name').value.trim(),
+          status: document.getElementById('rsvp-status').value,
+          message: document.getElementById('rsvp-message').value.trim()
+        });
+        saveRsvp();
+        renderRsvp();
+        document.getElementById('rsvp-message').value = '';
+        showToast('Terima kasih atas ucapannya!');
+      });
+
+      // Daftar Tamu Modal
+      document.getElementById('btn-open-guestlist').addEventListener('click', () => {
+        renderGuestList();
+        openModal('modal-guestlist');
+      });
+      document.getElementById('btn-add-guest').addEventListener('click', () => {
+        const inp = document.getElementById('new-guest-name');
+        const val = inp.value.trim();
+        if (!val) return;
+        appData.guestList.unshift(val);
+        inp.value = '';
+        saveData();
+        renderGuestList();
+      });
+      document.getElementById('wa-template').addEventListener('change', e => {
+        appData.waTemplate = e.target.value;
+        saveData();
+        renderGuestList();
+      });
+      document.getElementById('wa-base-url').addEventListener('change', e => {
+        appData.waBaseUrl = e.target.value.trim();
+        saveData();
+        renderGuestList();
+      });
+
+      // Edit Sampul & Musik (dari Topbar maupun dari Layar Sampul)
+      function openEditSampul() {
+        document.getElementById('edit-cover-title').value = appData.coverTitle;
+        document.getElementById('edit-cover-date').value = appData.coverDateText;
+        document.getElementById('edit-target-date').value = appData.targetDate;
+        openModal('modal-edit-sampul');
+      }
+      document.getElementById('btn-topbar-edit-sampul').addEventListener('click', openEditSampul);
+      document.getElementById('btn-edit-sampul').addEventListener('click', openEditSampul);
+      document.getElementById('btn-save-sampul').addEventListener('click', async () => {
+        appData.coverTitle = document.getElementById('edit-cover-title').value.trim() || appData.coverTitle;
+        appData.coverDateText = document.getElementById('edit-cover-date').value.trim() || appData.coverDateText;
+        appData.targetDate = document.getElementById('edit-target-date').value || appData.targetDate;
+        const bg = document.getElementById('edit-cover-bg-file').files[0];
+        if (bg) appData.coverBg = await fileToDataUrl(bg);
+        const music = document.getElementById('edit-music-file').files[0];
+        if (music) {
+          appData.musicUrl = await fileToDataUrl(music);
+          audioEl.src = appData.musicUrl;
+        }
+        saveData();
+        renderAll();
+        closeModal('modal-edit-sampul');
+        showToast('Sampul & musik berhasil diperbarui!');
+      });
+
+      // Edit Hero
+      document.getElementById('btn-edit-hero').addEventListener('click', () => {
+        document.getElementById('edit-hero-title').value = appData.heroTitle;
+        document.getElementById('edit-hero-subtitle').value = appData.heroSubtitle;
+        openModal('modal-edit-hero');
+      });
+      document.getElementById('btn-save-hero').addEventListener('click', async () => {
+        appData.heroTitle = document.getElementById('edit-hero-title').value.trim() || appData.heroTitle;
+        appData.heroSubtitle = document.getElementById('edit-hero-subtitle').value.trim() || appData.heroSubtitle;
+        const bg = document.getElementById('edit-hero-bg-file').files[0];
+        if (bg) appData.heroBg = await fileToDataUrl(bg);
+        saveData();
+        renderAll();
+        closeModal('modal-edit-hero');
+        showToast('Halaman 1 diperbarui!');
+      });
+
+      // Edit Mempelai
+      document.getElementById('btn-edit-mempelai').addEventListener('click', () => {
+        document.getElementById('edit-sambutan-salam').value = appData.sambutanSalam;
+        document.getElementById('edit-sambutan-judul').value = appData.sambutanJudul;
+        document.getElementById('edit-sambutan-isi').value = appData.sambutanIsi;
+        document.getElementById('edit-nama-pria').value = appData.namaPria;
+        document.getElementById('edit-ortu-pria').value = appData.ortuPria;
+        document.getElementById('edit-nama-wanita').value = appData.namaWanita;
+        document.getElementById('edit-ortu-wanita').value = appData.ortuWanita;
+        openModal('modal-edit-mempelai');
+      });
+      document.getElementById('btn-save-mempelai').addEventListener('click', async () => {
+        appData.sambutanSalam = document.getElementById('edit-sambutan-salam').value.trim() || appData.sambutanSalam;
+        appData.sambutanJudul = document.getElementById('edit-sambutan-judul').value.trim() || appData.sambutanJudul;
+        appData.sambutanIsi = document.getElementById('edit-sambutan-isi').value.trim() || appData.sambutanIsi;
+        appData.namaPria = document.getElementById('edit-nama-pria').value.trim() || appData.namaPria;
+        appData.ortuPria = document.getElementById('edit-ortu-pria').value.trim() || appData.ortuPria;
+        appData.namaWanita = document.getElementById('edit-nama-wanita').value.trim() || appData.namaWanita;
+        appData.ortuWanita = document.getElementById('edit-ortu-wanita').value.trim() || appData.ortuWanita;
+        const fp = document.getElementById('edit-foto-pria-file').files[0];
+        if (fp) appData.fotoPria = await fileToDataUrl(fp);
+        const fw = document.getElementById('edit-foto-wanita-file').files[0];
+        if (fw) appData.fotoWanita = await fileToDataUrl(fw);
+        const bg = document.getElementById('edit-mempelai-bg-file').files[0];
+        if (bg) appData.mempelaiBg = await fileToDataUrl(bg);
+        saveData();
+        renderAll();
+        closeModal('modal-edit-mempelai');
+        showToast('Halaman 2 diperbarui!');
+      });
+
+      // Edit Story / Kisah Cinta
+      document.getElementById('btn-edit-story').addEventListener('click', () => {
+        document.getElementById('edit-story-main-title').value = appData.storyMainTitle;
+        document.getElementById('edit-story1-date').value = appData.story1Date;
+        document.getElementById('edit-story1-title').value = appData.story1Title;
+        document.getElementById('edit-story1-text').value = appData.story1Text;
+        document.getElementById('edit-story2-date').value = appData.story2Date;
+        document.getElementById('edit-story2-title').value = appData.story2Title;
+        document.getElementById('edit-story2-text').value = appData.story2Text;
+        document.getElementById('edit-story3-date').value = appData.story3Date;
+        document.getElementById('edit-story3-title').value = appData.story3Title;
+        document.getElementById('edit-story3-text').value = appData.story3Text;
+        openModal('modal-edit-story');
+      });
+      document.getElementById('btn-save-story').addEventListener('click', async () => {
+        appData.storyMainTitle = document.getElementById('edit-story-main-title').value.trim() || appData.storyMainTitle;
+        appData.story1Date = document.getElementById('edit-story1-date').value.trim() || appData.story1Date;
+        appData.story1Title = document.getElementById('edit-story1-title').value.trim() || appData.story1Title;
+        appData.story1Text = document.getElementById('edit-story1-text').value.trim() || appData.story1Text;
+        appData.story2Date = document.getElementById('edit-story2-date').value.trim() || appData.story2Date;
+        appData.story2Title = document.getElementById('edit-story2-title').value.trim() || appData.story2Title;
+        appData.story2Text = document.getElementById('edit-story2-text').value.trim() || appData.story2Text;
+        appData.story3Date = document.getElementById('edit-story3-date').value.trim() || appData.story3Date;
+        appData.story3Title = document.getElementById('edit-story3-title').value.trim() || appData.story3Title;
+        appData.story3Text = document.getElementById('edit-story3-text').value.trim() || appData.story3Text;
+        const bg = document.getElementById('edit-story-bg-file').files[0];
+        if (bg) appData.storyBg = await fileToDataUrl(bg);
+        saveData();
+        renderAll();
+        closeModal('modal-edit-story');
+        showToast('Kisah cinta diperbarui!');
+      });
+
+      // Edit Lokasi (2 Acara)
+      document.getElementById('btn-edit-lokasi').addEventListener('click', () => {
+        document.getElementById('edit-lokasi-judul-1').value = appData.lokasiJudul1;
+        document.getElementById('edit-lokasi-nama').value = appData.lokasiNama;
+        document.getElementById('edit-lokasi-alamat').value = appData.lokasiAlamat;
+        document.getElementById('edit-lokasi-waktu').value = appData.lokasiWaktu;
+        document.getElementById('edit-lokasi-link').value = appData.lokasiLink;
+        document.getElementById('edit-lokasi-judul-2').value = appData.lokasiJudul2;
+        document.getElementById('edit-lokasi-nama-2').value = appData.lokasiNama2;
+        document.getElementById('edit-lokasi-alamat-2').value = appData.lokasiAlamat2;
+        document.getElementById('edit-lokasi-waktu-2').value = appData.lokasiWaktu2;
+        document.getElementById('edit-lokasi-link-2').value = appData.lokasiLink2;
+        openModal('modal-edit-lokasi');
+      });
+      document.getElementById('btn-save-lokasi').addEventListener('click', async () => {
+        appData.lokasiJudul1 = document.getElementById('edit-lokasi-judul-1').value.trim() || appData.lokasiJudul1;
+        appData.lokasiNama = document.getElementById('edit-lokasi-nama').value.trim() || appData.lokasiNama;
+        appData.lokasiAlamat = document.getElementById('edit-lokasi-alamat').value.trim() || appData.lokasiAlamat;
+        appData.lokasiWaktu = document.getElementById('edit-lokasi-waktu').value.trim() || appData.lokasiWaktu;
+        appData.lokasiLink = document.getElementById('edit-lokasi-link').value.trim() || appData.lokasiLink;
+        appData.lokasiJudul2 = document.getElementById('edit-lokasi-judul-2').value.trim() || appData.lokasiJudul2;
+        appData.lokasiNama2 = document.getElementById('edit-lokasi-nama-2').value.trim() || appData.lokasiNama2;
+        appData.lokasiAlamat2 = document.getElementById('edit-lokasi-alamat-2').value.trim() || appData.lokasiAlamat2;
+        appData.lokasiWaktu2 = document.getElementById('edit-lokasi-waktu-2').value.trim() || appData.lokasiWaktu2;
+        appData.lokasiLink2 = document.getElementById('edit-lokasi-link-2').value.trim() || appData.lokasiLink2;
+        const bg = document.getElementById('edit-lokasi-bg-file').files[0];
+        if (bg) appData.lokasiBg = await fileToDataUrl(bg);
+        saveData();
+        renderAll();
+        closeModal('modal-edit-lokasi');
+        showToast('Lokasi acara 1 & 2 diperbarui!');
+      });
+
+      // Edit Galeri
+      function renderEditGalleryList() {
+        const wrap = document.getElementById('edit-galeri-list');
+        wrap.innerHTML = appData.gallery.map((src, i) => `
+          <div class="relative overflow-hidden rounded-lg border border-[#C89D46]/40">
+            <img src="${src}" class="h-16 w-full object-cover" />
+            <button type="button" data-del-img="${i}" class="absolute top-0.5 right-0.5 rounded bg-red-600 px-1 text-[10px] text-white">✕</button>
+          </div>
+        `).join('');
+        wrap.querySelectorAll('[data-del-img]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            appData.gallery.splice(Number(btn.getAttribute('data-del-img')), 1);
+            renderEditGalleryList();
+          });
+        });
+      }
+      document.getElementById('btn-edit-galeri').addEventListener('click', () => {
+        renderEditGalleryList();
+        openModal('modal-edit-galeri');
+      });
+      document.getElementById('btn-save-galeri').addEventListener('click', async () => {
+        const addFile = document.getElementById('edit-galeri-add-file').files[0];
+        if (addFile) appData.gallery.push(await fileToDataUrl(addFile));
+        const bg = document.getElementById('edit-galeri-bg-file').files[0];
+        if (bg) appData.galeriBg = await fileToDataUrl(bg);
+        document.getElementById('edit-galeri-add-file').value = '';
+        saveData();
+        renderAll();
+        closeModal('modal-edit-galeri');
+        showToast('Galeri diperbarui!');
+      });
+
+      // Edit Hadiah
+      document.getElementById('btn-edit-hadiah').addEventListener('click', () => {
+        document.getElementById('edit-gift1-bank').value = appData.gift1.bank;
+        document.getElementById('edit-gift1-norek').value = appData.gift1.norek;
+        document.getElementById('edit-gift1-an').value = appData.gift1.an;
+        document.getElementById('edit-gift2-bank').value = appData.gift2.bank;
+        document.getElementById('edit-gift2-norek').value = appData.gift2.norek;
+        document.getElementById('edit-gift2-an').value = appData.gift2.an;
+        openModal('modal-edit-hadiah');
+      });
+      document.getElementById('btn-save-hadiah').addEventListener('click', async () => {
+        appData.gift1 = {
+          bank: document.getElementById('edit-gift1-bank').value,
+          norek: document.getElementById('edit-gift1-norek').value.trim(),
+          an: document.getElementById('edit-gift1-an').value.trim()
+        };
+        appData.gift2 = {
+          bank: document.getElementById('edit-gift2-bank').value,
+          norek: document.getElementById('edit-gift2-norek').value.trim(),
+          an: document.getElementById('edit-gift2-an').value.trim()
+        };
+        const bg = document.getElementById('edit-hadiah-bg-file').files[0];
+        if (bg) appData.hadiahBg = await fileToDataUrl(bg);
+        saveData();
+        renderAll();
+        closeModal('modal-edit-hadiah');
+        showToast('Data hadiah diperbarui!');
+      });
+
+      // Edit BG RSVP
+      document.getElementById('btn-edit-rsvp-bg').addEventListener('click', () => openModal('modal-edit-rsvp-bg'));
+      document.getElementById('btn-save-rsvp-bg').addEventListener('click', async () => {
+        const bg = document.getElementById('edit-rsvp-bg-file').files[0];
+        if (bg) appData.rsvpBg = await fileToDataUrl(bg);
+        saveData();
+        renderAll();
+        closeModal('modal-edit-rsvp-bg');
+        showToast('Background RSVP diperbarui!');
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
